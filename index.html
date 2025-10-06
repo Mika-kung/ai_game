@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 เกมตอบคำถาม AI 🌸</title>
+<style>
+  body {
+    font-family: "Comic Sans MS", "Prompt", sans-serif;
+    background: linear-gradient(135deg, #ffe6f2, #e6f7ff);
+    color: #444;
+    text-align: center;
+    padding: 20px;
+    transition: background 1s ease;
+  }
+  h1 { color: #ff66b2; text-shadow: 2px 2px #fff; }
+  .quiz-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 25px;
+    max-width: 500px;
+    margin: 20px auto;
+    box-shadow: 0 0 20px rgba(255, 182, 193, 0.4);
+    animation: fadeIn 1s ease;
+  }
+  .question { font-size: 1.3em; margin-bottom: 15px; }
+  .option {
+    background: #f9f9f9;
+    border: 2px solid #ffccf2;
+    border-radius: 15px;
+    padding: 10px;
+    margin: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .option:hover { background: #ffe6ff; transform: scale(1.03); }
+  .feedback { font-size: 1.2em; margin-top: 15px; }
+  .btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #b3e0ff;
+    border: none;
+    border-radius: 20px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .btn:hover { background: #99ddff; transform: scale(1.05); }
+  @keyframes fadeIn {
+    from {opacity: 0; transform: scale(0.9);}
+    to {opacity: 1; transform: scale(1);}
+  }
+</style>
+</head>
+<body>
+
+<h1>🎮 เกมตอบคำถาม AI 🌸✨</h1>
+<div class="quiz-box" id="quiz-box">
+  <div id="question" class="question"></div>
+  <div id="options"></div>
+  <div id="feedback" class="feedback"></div>
+  <button id="nextBtn" class="btn" style="display:none;">ถัดไป ➡️</button>
+</div>
+
+<audio id="correctSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1f3e5f3b07.mp3?filename=success-1-6297.mp3"></audio>
+<audio id="wrongSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1c3d45a530.mp3?filename=error-126627.mp3"></audio>
+<audio id="endSound" src="https://cdn.pixabay.com/download/audio/2021/09/01/audio_7fa0838c1a.mp3?filename=game-level-complete-2043.mp3"></audio>
+
+<script>
+const questions = [
+  { type: "mcq", question: "🤖 ปัญญาประดิษฐ์ (AI) คืออะไร?", options: [
+      "A) เครื่องจักรที่เรียนรู้และตัดสินใจได้เอง",
+      "B) โปรแกรมวาดรูปเท่านั้น",
+      "C) เครื่องพิมพ์อัตโนมัติ",
+      "D) โทรศัพท์มือถือ"], answer: 0 },
+  { type: "tf", question: "🌸 AI สามารถเรียนรู้จากข้อมูลได้ จริงหรือไม่?",
+    options: ["จริง ✅", "ไม่จริง ❌"], answer: 0 },
+  { type: "mcq", question: "✨ ตัวอย่างของ AI ที่เราใช้ในชีวิตประจำวันคืออะไร?", options: [
+      "A) ผู้ช่วยเสียง (Voice Assistant)",
+      "B) เครื่องคิดเลขธรรมดา",
+      "C) โทรทัศน์จอแก้ว",
+      "D) ปากกาหมึกซึม"], answer: 0 },
+  { type: "tf", question: "🎨 AI ไม่มีความสามารถในการจดจำใบหน้า",
+    options: ["จริง ✅", "ไม่จริง ❌"], answer: 1 },
+  { type: "mcq", question: "🌼 ใครคือผู้คิดค้นแนวคิด 'Machine Learning' เป็นคนแรกๆ?", options: [
+      "A) Alan Turing",
+      "B) Albert Einstein",
+      "C) Isaac Newton",
+      "D) Steve Jobs"], answer: 0 }
+];
+
+let current = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+const correctSound = document.getElementById("correctSound");
+const wrongSound = document.getElementById("wrongSound");
+const endSound = document.getElementById("endSound");
+
+function loadQuestion() {
+  const q = questions[current];
+  questionEl.innerHTML = q.question;
+  optionsEl.innerHTML = "";
+  feedbackEl.innerHTML = "";
+  nextBtn.style.display = "none";
+  q.options.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.classList.add("option");
+    div.innerText = opt;
+    div.onclick = () => checkAnswer(i);
+    optionsEl.appendChild(div);
+  });
+}
+
+function checkAnswer(i) {
+  const q = questions[current];
+  const correct = i === q.answer;
+  optionsEl.querySelectorAll(".option").forEach(el => el.onclick = null);
+  if (correct) {
+    score++;
+    feedbackEl.innerHTML = "เก่งมาก! 🎉";
+    correctSound.play();
+  } else {
+    feedbackEl.innerHTML = "ใกล้ถูกแล้วนะ ✨ <br> คำตอบที่ถูกคือ: " + q.options[q.answer];
+    wrongSound.play();
+  }
+  nextBtn.style.display = "inline-block";
+}
+
+nextBtn.onclick = () => {
+  current++;
+  if (current < questions.length) loadQuestion();
+  else endGame();
+};
+
+function endGame() {
+  endSound.play();
+  questionEl.innerHTML = "🌸 จบเกมแล้ว! 🌸";
+  optionsEl.innerHTML = "";
+  feedbackEl.innerHTML = `คะแนนของคุณคือ ${score}/${questions.length} 🎯<br>`;
+  let medal = "🥉";
+  if (score === questions.length) medal = "🥇 สุดยอดเลย! 💖";
+  else if (score >= 3) medal = "🥈 เยี่ยมมาก! 🌟";
+  feedbackEl.innerHTML += `<br>${medal}`;
+  nextBtn.innerText = "🔄 เล่นใหม่อีกครั้ง";
+  nextBtn.onclick = restartGame;
+  nextBtn.style.display = "inline-block";
+}
+
+function restartGame() {
+  current = 0;
+  score = 0;
+  nextBtn.innerText = "ถัดไป ➡️";
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
